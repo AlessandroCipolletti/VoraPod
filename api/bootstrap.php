@@ -88,9 +88,39 @@ function absoluteFromRoot(string $relativeOrAbsolute): string
     return projectRoot() . '/' . ltrim($relativeOrAbsolute, '/');
 }
 
+function legacyDbPath(): string
+{
+    return absoluteFromRoot('data/fairpod.sqlite');
+}
+
+function migrateLegacyDatabase(string $path): void
+{
+    if (is_file($path)) {
+        return;
+    }
+    $legacy = legacyDbPath();
+    if ($path === $legacy || !is_file($legacy)) {
+        return;
+    }
+    $dir = dirname($path);
+    if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
+        throw new RuntimeException('Could not create database directory');
+    }
+    if (!rename($legacy, $path)) {
+        throw new RuntimeException('Could not migrate database from fairpod.sqlite');
+    }
+    foreach (['-wal', '-shm'] as $suffix) {
+        if (is_file($legacy . $suffix)) {
+            @rename($legacy . $suffix, $path . $suffix);
+        }
+    }
+}
+
 function dbPath(): string
 {
-    return absoluteFromRoot(env('DB_PATH', 'data/fairpod.sqlite'));
+    $path = absoluteFromRoot(env('DB_PATH', 'data/vorapod.sqlite'));
+    migrateLegacyDatabase($path);
+    return $path;
 }
 
 function mediaRoot(): string

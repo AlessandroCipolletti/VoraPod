@@ -1,10 +1,21 @@
 import { useEffect, useState } from 'react'
 import { cleanMicrophoneLabel, listMicrophones, podcastAudioConstraints } from '../lib/audio'
 
-const STORAGE_KEY = 'fairpod.micId'
+const STORAGE_KEY = 'vorapod.micId'
+const LEGACY_STORAGE_KEY = 'fairpod.micId'
+
+function readStoredMicId(): string {
+  const current = localStorage.getItem(STORAGE_KEY)
+  if (current) return current
+  const legacy = localStorage.getItem(LEGACY_STORAGE_KEY)
+  if (!legacy) return ''
+  localStorage.setItem(STORAGE_KEY, legacy)
+  localStorage.removeItem(LEGACY_STORAGE_KEY)
+  return legacy
+}
 
 export function useMicrophone() {
-  const [deviceId, setDeviceId] = useState(() => localStorage.getItem(STORAGE_KEY) ?? '')
+  const [deviceId, setDeviceId] = useState(() => readStoredMicId())
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([])
   const [error, setError] = useState('')
 

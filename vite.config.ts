@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig(({ mode }) => {
   const fileEnv = loadEnv(mode, process.cwd(), '')
-  const base = normalizeBase(process.env.VITE_BASE_PATH || fileEnv.VITE_BASE_PATH || '/fairpod/')
+  const base = normalizeBase(process.env.VITE_BASE_PATH || fileEnv.VITE_BASE_PATH || '/vorapod/')
   return {
     base,
     plugins: [react()],

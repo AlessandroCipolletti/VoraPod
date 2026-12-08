@@ -72,7 +72,7 @@ export function HomePage({ onLock }: { onLock: () => void }) {
     <main className="shell">
       <header className="topbar">
         <Link to="/" className="brand">
-          FairPod
+          VoraPod
         </Link>
         <div className="topbar-actions">
           <button className="btn ghost small danger-quiet" type="button" disabled={busy} onClick={() => setWipeStep(1)}>

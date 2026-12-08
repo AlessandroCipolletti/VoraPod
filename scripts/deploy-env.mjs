@@ -1,6 +1,7 @@
 import { Client } from 'basic-ftp'
 import { existsSync } from 'node:fs'
 import { loadEnv } from './env.mjs'
+import { migrateLegacyRemoteFolder } from './ftp-legacy.mjs'
 
 const deployEnv = loadEnv('.env.deploy')
 const host = deployEnv.FTP_HOST || ''
@@ -56,6 +57,7 @@ try {
     }
     throw error
   }
+  await migrateLegacyRemoteFolder(client, remote)
   await client.ensureDir(remote)
   // ensureDir leaves the client inside the remote folder, so upload by basename only.
   await client.uploadFrom('.env', '.env')

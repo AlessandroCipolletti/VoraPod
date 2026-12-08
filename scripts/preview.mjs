@@ -8,7 +8,7 @@ const build = spawnSync('node', ['scripts/build.mjs'], {
     ...process.env,
     ...fileEnv,
     VITE_BASE_PATH: '/',
-    FAIRPOD_OUT_DIR: 'dist-preview',
+    VORAPOD_OUT_DIR: 'dist-preview',
   },
 })
 

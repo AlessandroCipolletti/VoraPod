@@ -2,7 +2,7 @@ import { normalizeBase } from './env.mjs'
 
 export function renderHtaccess(basePath) {
   const base = normalizeBase(basePath, '/')
-  return `# FairPod needs PHP 8.1+. On cPanel/Netsons this selects ea-php81 for this folder.
+  return `# VoraPod needs PHP 8.1+. On cPanel/Netsons this selects ea-php81 for this folder.
 # If login still returns HTTP 500, set the domain to ea-php81 (or newer) in MultiPHP Manager.
 <IfModule mime_module>
   AddHandler application/x-httpd-ea-php81 .php .php8 .phtml

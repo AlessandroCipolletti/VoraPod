@@ -67,10 +67,25 @@ function sessionValid(?string $token): bool
     return (int) $json['exp'] > time();
 }
 
+function sessionCookieName(): string
+{
+    return 'VoraPodSession';
+}
+
+function legacySessionCookieName(): string
+{
+    return 'FairPodSession';
+}
+
 function currentToken(): ?string
 {
-    $cookie = $_COOKIE['FairPodSession'] ?? '';
-    return is_string($cookie) && $cookie !== '' ? $cookie : null;
+    foreach ([sessionCookieName(), legacySessionCookieName()] as $name) {
+        $cookie = $_COOKIE[$name] ?? '';
+        if (is_string($cookie) && $cookie !== '') {
+            return $cookie;
+        }
+    }
+    return null;
 }
 
 function requireAuth(): void
@@ -80,10 +95,10 @@ function requireAuth(): void
     }
 }
 
-function setSessionCookie(string $token, int $maxAge): void
+function emitSessionCookie(string $name, string $token, int $maxAge): void
 {
     $parts = [
-        'FairPodSession=' . rawurlencode($token),
+        $name . '=' . rawurlencode($token),
         'Path=' . cookiePath(),
         'Max-Age=' . $maxAge,
         'HttpOnly',
@@ -95,9 +110,19 @@ function setSessionCookie(string $token, int $maxAge): void
     header('Set-Cookie: ' . implode('; ', $parts), false);
 }
 
+function setSessionCookie(string $token, int $maxAge): void
+{
+    emitSessionCookie(sessionCookieName(), $token, $maxAge);
+    // Drop the pre-rename cookie so devices converge on VoraPodSession.
+    if (isset($_COOKIE[legacySessionCookieName()])) {
+        emitSessionCookie(legacySessionCookieName(), '', 0);
+    }
+}
+
 function clearSessionCookie(): void
 {
-    setSessionCookie('', 0);
+    emitSessionCookie(sessionCookieName(), '', 0);
+    emitSessionCookie(legacySessionCookieName(), '', 0);
 }
 
 function loginWithPassword(string $password): void

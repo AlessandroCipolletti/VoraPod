@@ -6,8 +6,8 @@ import { renderHtaccess, renderUserIni } from './htaccess.mjs'
 spawnSync('node', ['scripts/copy-ffmpeg.mjs'], { stdio: 'inherit' })
 
 const fileEnv = loadEnv()
-const base = normalizeBase(process.env.VITE_BASE_PATH || fileEnv.VITE_BASE_PATH || '/fairpod/')
-const outDir = process.env.FAIRPOD_OUT_DIR || 'dist'
+const base = normalizeBase(process.env.VITE_BASE_PATH || fileEnv.VITE_BASE_PATH || '/vorapod/')
+const outDir = process.env.VORAPOD_OUT_DIR || process.env.FAIRPOD_OUT_DIR || 'dist'
 
 rmSync(outDir, { recursive: true, force: true })
 

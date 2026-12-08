@@ -3,6 +3,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { Client } from 'basic-ftp'
+import { migrateLegacyRemoteFolder } from './ftp-legacy.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const envFile = path.join(root, '.env.deploy')
@@ -117,6 +118,22 @@ const deleteEntry = async (client, entry) => {
   } catch {
     await client.removeDir(entry.name)
   }
+}
+
+const removeAccidentalNestedPublicHtml = async (client, remotePath) => {
+  const parts = remotePath.split('/').filter(Boolean)
+  // Expect .../workspace/VoraPod — a sibling public_html under workspace is the old doubled deploy.
+  if (parts.length < 2) return
+  const parent = parts.slice(0, -1).join('/')
+  const parentPath = remotePath.startsWith('/') ? `/${parent}` : parent
+  await client.cd(parentPath)
+  const entries = await listEntries(client)
+  const nested = entries.find((entry) => entry.name === 'public_html' && entry.isDirectory)
+  if (nested) {
+    console.log(`Removing accidental nested ${parentPath}/public_html from a previous bad deploy`)
+    await client.removeDir('public_html')
+  }
+  await client.cd(remotePath)
 }
 
 const emptyWorkingDir = async (client, remotePath) => {
@@ -234,9 +251,19 @@ const upload = async ({ host, port, user, password, secure, remoteDir, parallel 
   let remotePath
   let files
   try {
+    await migrateLegacyRemoteFolder(client, remoteDir)
     await client.ensureDir(remoteDir)
     remotePath = await client.pwd()
     if (remotePath === '/') fail('Refusing to replace the FTP root.')
+    const expectedLeaf = remoteDir.split('/').filter(Boolean).at(-1)
+    const landedLeaf = remotePath.split('/').filter(Boolean).at(-1)
+    if (expectedLeaf && landedLeaf !== expectedLeaf) {
+      fail(
+        `Deploy path looks wrong: landed in ${remotePath}, expected a folder named ${expectedLeaf}. Check FTP_REMOTE_DIR.`,
+      )
+    }
+    // Clean the doubled path left by an earlier cwd bug: .../workspace/public_html/workspace/VoraPod
+    await removeAccidentalNestedPublicHtml(client, remotePath)
     await emptyWorkingDir(client, remotePath)
     const existingFfmpeg = await listExistingFfmpegFiles(client, remotePath)
     files = filterUploadFiles(collectFiles(path.join(root, 'dist')), existingFfmpeg)

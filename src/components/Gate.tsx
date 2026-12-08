@@ -23,7 +23,7 @@ export function Gate({ onSuccess }: { onSuccess: () => void }) {
   return (
     <main className="gate">
       <form className="card gate-card" onSubmit={submit}>
-        <p className="eyebrow">FairPod</p>
+        <p className="eyebrow">VoraPod</p>
         <h1>Password</h1>
         <label className="field">
           <span className="sr">Password</span>

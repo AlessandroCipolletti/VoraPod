@@ -23,7 +23,7 @@ export function loadEnv(file = '.env') {
   return out
 }
 
-export function normalizeBase(value, fallback = '/fairpod/') {
+export function normalizeBase(value, fallback = '/vorapod/') {
   const raw = value && value.trim() ? value.trim() : fallback
   if (raw === '/') return '/'
   const withLead = raw.startsWith('/') ? raw : `/${raw}`

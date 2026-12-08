@@ -42,11 +42,22 @@ function signature(title: string, script: string, timeline: Clip[], preset: EqPr
 }
 
 function stepKey(id: number) {
+  return `vorapod.draftStep.${id}`
+}
+
+function legacyStepKey(id: number) {
   return `fairpod.draftStep.${id}`
 }
 
 function readStep(id: number): DraftStep {
-  const value = sessionStorage.getItem(stepKey(id))
+  let value = sessionStorage.getItem(stepKey(id))
+  if (!value) {
+    value = sessionStorage.getItem(legacyStepKey(id))
+    if (value) {
+      sessionStorage.setItem(stepKey(id), value)
+      sessionStorage.removeItem(legacyStepKey(id))
+    }
+  }
   if (value === 'production' || value === 'post') return value
   if (value === 'edit') return 'post'
   return 'script'
@@ -381,7 +392,7 @@ export function EpisodePage() {
       await flush()
       const buffer = await renderTimeline(draft.current.timeline, episode.assets, draft.current.preset)
       const wav = encodeWav(buffer)
-      downloadBlob(wav, `fairpod-episode-${episode.id}.wav`)
+      downloadBlob(wav, `vorapod-episode-${episode.id}.wav`)
       const next = await uploadMaster(episode.id, wav, Math.round(buffer.duration * 1000))
       adopt(await withDurations(next), true)
       setStatus('Master saved.')
@@ -423,7 +434,7 @@ export function EpisodePage() {
               <span aria-hidden="true">←</span>
             </Link>
             <Link to="/" className="brand">
-              FairPod
+              VoraPod
             </Link>
           </div>
         </header>
@@ -467,7 +478,7 @@ export function EpisodePage() {
             <Link to="/" className="brand" aria-disabled={leaveBlocked || undefined} onClick={(event) => {
               if (leaveBlocked) event.preventDefault()
             }}>
-              FairPod
+              VoraPod
             </Link>
           </div>
           <span className={`badge ${episode.status}`}>{episode.status}</span>
